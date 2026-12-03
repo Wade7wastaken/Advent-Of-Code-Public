@@ -6,8 +6,6 @@ fn main() {
     println!("{}", part2(input));
 }
 
-// 516 too low
-
 fn part1(input: &str) -> u64 {
     let packages = input
         .lines()

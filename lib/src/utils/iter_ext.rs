@@ -102,7 +102,7 @@ impl<I: Iterator> IteratorExt for I {
 
     /// Detects a cycle in the iterator, returning the index of the start of the
     /// cycle, the length of the cycle, and the items collected. The items
-    /// include all yielded values up to but not including the first one seen.
+    /// include all yielded values up to but not including the first one seen twice.
     fn detect_cycle(self) -> Option<(usize, usize, Vec<Self::Item>)>
     where
         Self::Item: Clone + Eq + Hash,
@@ -140,7 +140,7 @@ mod tests {
     #[test]
     fn collect_string() {
         assert_eq!(
-            [b'a', b'b', b'c', b'd'].into_iter().collect_string(),
+            (*b"abcd").into_iter().collect_string(),
             "abcd".to_string()
         );
     }

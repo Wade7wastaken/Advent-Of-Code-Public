@@ -20,8 +20,8 @@ fn part1(input: &str) -> u64 {
 
     points
         .into_iter()
-        .tuple_combinations()
-        .map(|(a, b)| (a.x.abs_diff(b.x) + 1) * (a.y.abs_diff(b.y) + 1))
+        .array_combinations()
+        .map(|[a, b]| (a.x.abs_diff(b.x) + 1) * (a.y.abs_diff(b.y) + 1))
         .max()
         .unwrap()
 }
@@ -79,8 +79,8 @@ fn part2(input: &str) -> u32 {
 
     let pt = points_2
         .into_iter()
-        .tuple_combinations()
-        .filter(|(a, b)| {
+        .array_combinations()
+        .filter(|[a, b]| {
             a.y >= 50089 && b.y >= 50089
             // let min = a.y.min(b.y);
             // let max = a.y.max(b.y);
@@ -89,13 +89,13 @@ fn part2(input: &str) -> u32 {
             // }
             // return true;
         })
-        .k_largest_by_key(10, |(a, b)| {
+        .k_largest_by_key(10, |[a, b]| {
             (a.x.abs_diff(b.x) + 1) * (a.y.abs_diff(b.y) + 1)
         });
 
     for x in pt {
-        println!("{}", x.0);
-        println!("{}", x.1);
+        println!("{}", x[0]);
+        println!("{}", x[1]);
         println!()
     }
 

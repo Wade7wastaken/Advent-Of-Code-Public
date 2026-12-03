@@ -1,5 +1,5 @@
 use a2017::{knot_hash, vec_reverse};
-use lib::{Inline, itertools::Itertools};
+use lib::{Tap, itertools::Itertools};
 
 use std::fmt::Write;
 
@@ -28,7 +28,7 @@ fn part2(input: &str) -> String {
     knot_hash(input)
         .into_iter()
         .fold(String::new(), |output, b| {
-            output.inline(|o| write!(o, "{b:x}"))
+            output.tap(|o| write!(o, "{b:x}"))
         })
 }
 

@@ -115,7 +115,7 @@ fn recognize_text(grid: &Grid<bool>) -> String {
     (0..grid.width())
         .step_by(5)
         .map(|i| {
-            let subgrid = grid.subgrid(i, 0, 5, 6);
+            let subgrid = grid.subgrid(i, 0, 5, 6).unwrap();
             *map.get(&subgrid).unwrap()
         })
         .collect_string()

@@ -56,7 +56,7 @@ fn step(grid: &Grid<char>, en: Entity<usize>) -> Entity<usize> {
             Dir::West => Dir::South,
             _ => unreachable!(),
         },
-        _ => unreachable!("{} \r\n {:?}", grid, pos),
+        _ => unreachable!("{} \n {:?}", grid, pos),
     };
 
     en.set_dir(new_dir).step_bounded().unwrap()

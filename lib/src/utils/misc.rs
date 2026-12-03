@@ -18,16 +18,16 @@ pub fn cycle<T>(state: T, i: usize, mut f: impl FnMut(T) -> T) -> T {
     (0..i).fold(state, |state, _| f(state))
 }
 
-pub trait Inline<R> {
+pub trait Tap<R> {
     #[must_use]
-    fn inline(self, f: impl FnOnce(&mut Self) -> R) -> Self;
+    fn tap(self, f: impl FnOnce(&mut Self) -> R) -> Self;
 }
 
-impl<T, R> Inline<R> for T {
+impl<T, R> Tap<R> for T {
     /// Runs a closure that takes a mutable reference to self, then returns an
     /// owned mutated self.
     #[inline]
-    fn inline(mut self, f: impl FnOnce(&mut Self) -> R) -> Self {
+    fn tap(mut self, f: impl FnOnce(&mut Self) -> R) -> Self {
         f(&mut self);
         self
     }

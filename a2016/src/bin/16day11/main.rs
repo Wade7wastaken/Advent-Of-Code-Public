@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use lib::{Inline, a_star_score, defer, itertools::Itertools, tern};
+use lib::{Tap, a_star_score, defer, itertools::Itertools, tern};
 
 fn main() {
     let input = include_str!("./input.txt").trim();
@@ -62,7 +62,7 @@ fn neighbors(state: &State) -> Vec<(State, u32)> {
 
     let mut add_neighbor = |state: State| {
         if is_valid(&state) {
-            output.push((state.inline(|v| v.pairs.sort_unstable()), 1));
+            output.push((state.tap(|v| v.pairs.sort_unstable()), 1));
         }
     };
 
@@ -72,7 +72,7 @@ fn neighbors(state: &State) -> Vec<(State, u32)> {
         .filter_map(|(i, x)| (x == state.elevator).then_some(i))
         .collect_vec();
 
-    for (i1, i2) in indices.iter().copied().tuple_combinations() {
+    for [i1, i2] in indices.iter().copied().array_combinations() {
         if state.elevator != 3 {
             let mut cloned = state.clone();
 
@@ -148,7 +148,7 @@ fn starting_pairs(input: &str) -> Vec<(u8, u8)> {
     map.into_values()
         .map(|(a, b)| (a.unwrap(), b.unwrap()))
         .collect_vec()
-        .inline(|v| v.sort_unstable())
+        .tap(|v| v.sort_unstable())
 }
 
 fn all_on_top(state: &State) -> bool {

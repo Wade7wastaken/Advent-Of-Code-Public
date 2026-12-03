@@ -8,7 +8,7 @@ fn main() {
 
 fn next_char(grid: &Grid<u8>, p: Point2<usize>, offset: Vec2, ch: u8) -> Option<Point2<usize>> {
     p.apply(offset)
-        .filter(|q| grid.get(*q).filter(|c| **c == ch).is_some())
+        .filter(|q| grid.get(*q).is_some_and(|c| *c == ch))
 }
 
 fn words_starting_from(grid: &Grid<u8>, p: Point2<usize>) -> u32 {

@@ -23,27 +23,22 @@ fn validate_field(field: &str, value: &str) -> bool {
     match field {
         "byr" => value
             .parse::<u32>()
-            .ok()
-            .is_some_and(|y| (1920..=2002).contains(&y)),
+            .is_ok_and(|y| (1920..=2002).contains(&y)),
         "iyr" => value
             .parse::<u32>()
-            .ok()
-            .is_some_and(|y| (2010..=2020).contains(&y)),
+            .is_ok_and(|y| (2010..=2020).contains(&y)),
         "eyr" => value
             .parse::<u32>()
-            .ok()
-            .is_some_and(|y| (2020..=2030).contains(&y)),
+            .is_ok_and(|y| (2020..=2030).contains(&y)),
         "hgt" => {
             if let Some(inches) = value.strip_suffix("in") {
                 inches
                     .parse::<u32>()
-                    .ok()
-                    .is_some_and(|inches| (59..=76).contains(&inches))
+                    .is_ok_and(|inches| (59..=76).contains(&inches))
             } else if let Some(centimeters) = value.strip_suffix("cm") {
                 centimeters
                     .parse::<u32>()
-                    .ok()
-                    .is_some_and(|centimeters| (150..=193).contains(&centimeters))
+                    .is_ok_and(|centimeters| (150..=193).contains(&centimeters))
             } else {
                 false
             }

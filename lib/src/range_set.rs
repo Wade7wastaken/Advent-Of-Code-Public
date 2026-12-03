@@ -1,12 +1,23 @@
+use std::ops::Add;
+
+use num::One;
+
 use crate::{Range, Ranged, range};
 
 #[derive(Debug, Clone, Default, Hash, PartialEq, Eq)]
 pub struct RangeSet<T: Copy>(Vec<Range<T>>);
 
-impl<T: Copy + Ord> RangeSet<T> {
+impl<T: Copy + Ord + Add<Output = T> + One> RangeSet<T> {
+    /// # Safety
+    /// The caller is responsible for ensuring the ranges are valid.
+    #[must_use]
+    pub const unsafe fn new_unchecked(ranges: Vec<Range<T>>) -> Self {
+        Self(ranges)
+    }
+
     #[must_use]
     pub fn new(ranges: Vec<Range<T>>) -> Self {
-        Self(ranges).normalize()
+        unsafe { Self::new_unchecked(ranges) }.normalize()
     }
 
     fn normalize(mut self) -> Self {
@@ -28,6 +39,15 @@ impl<T: Copy + Ord> RangeSet<T> {
         }
 
         Self(new_ranges)
+    }
+
+    pub fn contains(&self, n: T) -> bool {
+        for r in &self.0 {
+            if r.contains(n) {
+                return true;
+            }
+        }
+        false
     }
 
     #[must_use]
@@ -99,7 +119,7 @@ impl<T: Copy + Ord> RangeSet<T> {
 }
 
 #[must_use]
-pub fn range_set<T: Copy + Ord>(ranges: Vec<Range<T>>) -> RangeSet<T> {
+pub fn range_set<T: Copy + Ord + Add<Output = T> + One>(ranges: Vec<Range<T>>) -> RangeSet<T> {
     RangeSet::new(ranges)
 }
 

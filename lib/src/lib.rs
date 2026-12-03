@@ -29,3 +29,4 @@ pub use rand;
 pub use rayon;
 pub use regex;
 pub use serde_json;
+pub use z3;

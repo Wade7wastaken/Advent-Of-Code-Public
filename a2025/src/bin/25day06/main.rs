@@ -39,13 +39,13 @@ fn part2(input: &str) -> u64 {
         .enumerate()
         .filter(|col| col.1.iter().all(|b| *b == ' '))
         .map(|col| {
-            let res = grid.subgrid(x, 0, col.0 - x, grid.height());
+            let res = grid.subgrid(x, 0, col.0 - x, grid.height()).unwrap();
             x = col.0 + 1;
             res
         })
         .collect_vec();
 
-    problems.push(grid.subgrid(x, 0, grid.width() - x, grid.height()));
+    problems.push(grid.subgrid(x, 0, grid.width() - x, grid.height()).unwrap());
 
     problems
         .into_iter()

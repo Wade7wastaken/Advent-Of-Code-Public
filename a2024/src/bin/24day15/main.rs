@@ -40,7 +40,7 @@ fn part1(input: &str) -> u32 {
 }
 
 fn part2(input: &str) -> u32 {
-    let (grid_str, moves_str) = input.split_once("\r\n\r\n").unwrap();
+    let (grid_str, moves_str) = input.split_paragraphs_once().unwrap();
     let resized_str = grid_str
         .replace('#', "##")
         .replace('.', "..")

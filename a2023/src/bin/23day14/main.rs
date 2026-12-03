@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use lib::{Dir, Grid, IteratorExt};
+use lib::{Dir, Grid, IteratorExt, Tap};
 
 fn main() {
     let input = include_str!("./input.txt").trim();
@@ -11,7 +11,7 @@ fn main() {
 fn part1(input: &str) -> u32 {
     Grid::from_chars_transpose(input)
         .unwrap()
-        .applied_gravity(Dir::North, &'.', &['#'])
+        .tap(|g| g.apply_gravity(Dir::North, &'.', &['#']))
         .into_rows()
         .into_iter()
         .rev()
@@ -32,10 +32,10 @@ fn part2(input: &str) -> u32 {
             break (n, i - n);
         }
         map.insert(grid.clone(), i);
-        grid.apply_gravity(Dir::North, &'.', &['#'])
-            .apply_gravity(Dir::West, &'.', &['#'])
-            .apply_gravity(Dir::South, &'.', &['#'])
-            .apply_gravity(Dir::East, &'.', &['#']);
+        grid.apply_gravity(Dir::North, &'.', &['#']);
+        grid.apply_gravity(Dir::West, &'.', &['#']);
+        grid.apply_gravity(Dir::South, &'.', &['#']);
+        grid.apply_gravity(Dir::East, &'.', &['#']);
         i += 1;
     };
 

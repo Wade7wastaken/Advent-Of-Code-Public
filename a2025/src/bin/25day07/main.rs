@@ -7,8 +7,8 @@ fn main() {
 }
 
 fn part1(input: &str) -> u32 {
-    let mut iter = input.lines();
-    let first = iter.next().unwrap();
+    let mut it = input.lines();
+    let first = it.next().unwrap();
     let width = first.len();
     let starting = first.bytes().position(|x| x == b'S').unwrap();
     let mut beam = vec![false; width];
@@ -16,7 +16,7 @@ fn part1(input: &str) -> u32 {
 
     let mut splits = 0;
 
-    for l in iter {
+    for l in it {
         let mut new_beam = vec![false; width];
         for (i, (ch, b)) in l.bytes().zip_eq(beam).enumerate() {
             if b {

@@ -7,7 +7,7 @@ fn main() {
 }
 
 // doesn't check for overflows
-fn increment(password: &mut str) {
+const fn increment(password: &mut str) {
     let mut n = password.len() - 1;
     let bytes = unsafe { password.as_bytes_mut() };
     loop {

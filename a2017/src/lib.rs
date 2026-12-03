@@ -18,7 +18,7 @@ pub fn knot_hash(input: &str) -> Vec<u8> {
             (vec_reverse(list, i, length), i + length + skip)
         })
         .0
-        .chunks_exact(16)
+        .as_chunks::<16>().0.iter()
         .map(|chunk| chunk.iter().copied().reduce(|x, acc| acc ^ x).unwrap())
         .collect()
 }

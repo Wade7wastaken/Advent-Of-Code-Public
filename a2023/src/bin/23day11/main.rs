@@ -25,8 +25,8 @@ fn galaxy_distances(grid: &Grid<char>, expansion_rate: usize) -> u64 {
     let cols_without_galaxies = indices_without_galaxies(grid.cols());
 
     grid.find_all(&'#')
-        .tuple_combinations()
-        .map(|(a, b)| {
+        .array_combinations()
+        .map(|[a, b]| {
             (a.manhattan_dist(b)
                 + count_extra_spaces(&rows_without_galaxies, a.y, b.y) * (expansion_rate - 1)
                 + count_extra_spaces(&cols_without_galaxies, a.x, b.x) * (expansion_rate - 1))

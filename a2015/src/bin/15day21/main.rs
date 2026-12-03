@@ -105,7 +105,7 @@ fn run_combinations(mut run_sim: impl FnMut(Item)) {
         for ring in &rings {
             run_sim(weapon + *ring);
         }
-        for (ring_a, ring_b) in rings.iter().tuple_combinations() {
+        for [ring_a, ring_b] in rings.iter().array_combinations() {
             run_sim(weapon + *ring_a + *ring_b);
         }
         for armor_piece in &armor {
@@ -113,7 +113,7 @@ fn run_combinations(mut run_sim: impl FnMut(Item)) {
             for ring in &rings {
                 run_sim(weapon + *armor_piece + *ring);
             }
-            for (ringa, ringb) in rings.iter().tuple_combinations() {
+            for [ringa, ringb] in rings.iter().array_combinations() {
                 run_sim(weapon + *armor_piece + *ringa + *ringb);
             }
         }

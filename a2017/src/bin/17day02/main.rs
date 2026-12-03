@@ -26,8 +26,8 @@ fn part2(input: &str) -> u32 {
         .map(|l| {
             l.split_ascii_whitespace()
                 .map(|s| s.parse::<u32>().unwrap())
-                .tuple_combinations()
-                .filter_map(|(a, b)| {
+                .array_combinations()
+                .filter_map(|[a, b]| {
                     (a % b == 0)
                         .then_some(a / b)
                         .or_else(|| (b % a == 0).then_some(b / a))

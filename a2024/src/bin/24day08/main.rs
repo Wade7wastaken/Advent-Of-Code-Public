@@ -26,7 +26,7 @@ fn part1(input: &str) -> u32 {
     antennas
         .into_values()
         .flat_map(|points| {
-            points.into_iter().tuple_combinations().flat_map(|(a, b)| {
+            points.into_iter().array_combinations().flat_map(|[a, b]| {
                 let vector = Vec2::between(a, b).unwrap();
                 [
                     en.set_bounded(a, vector.reverse()).unwrap(),
@@ -49,7 +49,7 @@ fn part2(input: &str) -> u32 {
     let mut seen = HashSet::new();
 
     for points in antennas.into_values() {
-        for (a, b) in points.into_iter().tuple_combinations() {
+        for [a, b] in points.into_iter().array_combinations() {
             let vector = Vec2::between(a, b).unwrap();
             let mut en1 = en.set_bounded(a, vector.reverse()).unwrap();
             let mut en2 = en.set_bounded(a, vector).unwrap();

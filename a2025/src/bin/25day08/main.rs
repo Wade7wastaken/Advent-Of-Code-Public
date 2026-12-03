@@ -1,11 +1,11 @@
 use std::collections::HashSet;
 
-use lib::{Inline, itertools::Itertools};
+use lib::{Tap, itertools::Itertools};
 
 fn main() {
     let input = include_str!("./input.txt").trim();
     println!("{}", part1(input));
-    // println!("{}", part2(input));
+    println!("{}", part2(input));
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -25,7 +25,9 @@ impl Point3 {
     }
 
     const fn dist(&self, other: &Self) -> u64 {
-        self.x.abs_diff(other.x) + self.y.abs_diff(other.y) + self.z.abs_diff(other.z)
+        self.x.abs_diff(other.x).pow(2)
+            + self.y.abs_diff(other.y).pow(2)
+            + self.z.abs_diff(other.z).pow(2)
     }
 }
 
@@ -46,15 +48,16 @@ fn parse_boxes(input: &str) -> Vec<Point3> {
 fn create_pairs(input: &str) -> Vec<(Point3, Point3)> {
     parse_boxes(input)
         .into_iter()
-        .tuple_combinations()
+        .array_combinations()
+        .map(|[a, b]| (a, b))
         .collect_vec()
-        .inline(|pairs| pairs.sort_by_key(|(a, b)| a.dist(b)))
+        .tap(|pairs| pairs.sort_by_key(|(a, b)| a.dist(b)))
 }
 
 fn part1(input: &str) -> u64 {
     let mut circuits: Vec<HashSet<Point3>> = vec![];
 
-    for closest in create_pairs(input).into_iter().take(10) {
+    for closest in create_pairs(input).into_iter().take(1000) {
         let zero = circuits.iter().position(|c| c.contains(&closest.0));
         let one = circuits.iter().position(|c| c.contains(&closest.1));
 
@@ -77,8 +80,6 @@ fn part1(input: &str) -> u64 {
             _ => {}
         }
     }
-
-    println!("{:?}", circuits.iter().map(|c| c.len()).collect_vec());
 
     circuits
         .into_iter()

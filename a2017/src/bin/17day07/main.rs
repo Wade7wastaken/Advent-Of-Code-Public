@@ -49,10 +49,9 @@ fn weight_of(start_name: &str, programs: &HashMap<&str, Program>) -> Result<u32,
         assert!(child_weights.len() >= 3);
         let common = child_weights
             .iter()
-            .tuple_combinations()
-            .find(|(a, b)| a.0 == b.0)
-            .unwrap()
-            .0;
+            .array_combinations()
+            .find(|[a, b]| a.0 == b.0)
+            .unwrap()[0];
         let outlier = child_weights.iter().find(|a| a.0 != common.0).unwrap();
         let diff = common.0 as i32 - outlier.0 as i32;
         let orig_weight = programs.get(outlier.1).unwrap().weight;

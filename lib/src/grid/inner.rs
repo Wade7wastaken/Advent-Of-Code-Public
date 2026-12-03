@@ -66,15 +66,9 @@ impl<T: PartialEq> PartialEq for InnerGrid<T> {
         }
 
         panic!(
-            "Unable to call eq on grids with different poison states {} with {}",
+            "Unable to compare grids with different poison states: {}.eq({}) is not allowed.",
             self.poison, other.poison
         );
-
-        // match (&self.poison, &other.poison) {
-        //     (PoisonState::Rows, PoisonState::Rows) => self.cols == other.cols,
-        //     (PoisonState::Cols, PoisonState::Cols) => self.rows == other.rows,
-        //     _ => ,
-        // }
     }
 }
 
@@ -238,7 +232,10 @@ impl<T> InnerGrid<T> {
 
     pub const fn get_both_mut(&mut self) -> RowsOrCols<&mut Vec<Vec<T>>> {
         match self.poison {
-            PoisonState::None => RowsOrCols::Rows(&mut self.rows),
+            PoisonState::None => {
+                self.poison = PoisonState::Cols;
+                RowsOrCols::Rows(&mut self.rows)
+            }
             PoisonState::Rows => RowsOrCols::Cols(&mut self.cols),
             PoisonState::Cols => RowsOrCols::Rows(&mut self.rows),
         }
@@ -287,6 +284,22 @@ impl<T> InnerGrid<T> {
         }
     }
 
+    pub fn force_retranspose_rows(&mut self)
+    where
+        T: Clone,
+    {
+        self.retranspose_rows();
+        self.poison = PoisonState::Cols;
+    }
+
+    pub fn force_retranspose_cols(&mut self)
+    where
+        T: Clone,
+    {
+        self.retranspose_cols();
+        self.poison = PoisonState::Rows;
+    }
+
     pub const fn transpose(&mut self) {
         std::mem::swap(&mut self.rows, &mut self.cols);
         self.poison = match self.poison {
@@ -317,7 +330,6 @@ impl<T> InnerGrid<T> {
     }
 
     #[must_use]
-    // todo: rewrite to not use new
     pub fn map<F: Clone>(self, f: impl Fn(T) -> F) -> InnerGrid<F> {
         match self.poison {
             PoisonState::Rows => {
@@ -364,14 +376,6 @@ impl<T> InnerGrid<T> {
                 }
             }
         }
-        // Grid::new(
-        //     self.0
-        //         .into_rows()
-        //         .into_iter()
-        //         .map(|row| row.into_iter().map(&f).collect())
-        //         .collect(),
-        // )
-        // .unwrap()
     }
 }
 

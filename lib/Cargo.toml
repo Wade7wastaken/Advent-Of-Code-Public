@@ -13,17 +13,18 @@ derive_more = { version = "2.0.1", features = [
     "display",
     "is_variant"
 ] }
-either = "1.13.0"
-indexmap = "2.10.0"
-itertools = "0.14.0"
-md-5 = "0.10.6"
+either = "1.19.0"
+indexmap = "2.14.2"
+itertools = "0.15.0"
+md-5 = "0.11.0"
 num = "0.4.3"
-num-bigint = "0.4.6"
-pathfinding = "4.14.0"
-rand = "0.9.1"
-rayon = "1.10.0"
-regex = "1.11.1"
-serde_json = "1.0.140"
+num-bigint = "0.5.1"
+pathfinding = "4.17.0"
+rand = "0.10.4"
+rayon = "1.12.0"
+regex = "1.13.2"
+serde_json = "1.0.154"
+z3 = "0.25.0"
 
 [lints]
 workspace = true

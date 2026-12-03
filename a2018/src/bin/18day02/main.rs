@@ -25,9 +25,9 @@ fn part1(input: &str) -> u32 {
 fn part2(input: &str) -> String {
     input
         .lines()
-        .tuple_combinations()
-        .filter(|(a, b)| a.bytes().zip_eq(b.bytes()).count_where(|(a, b)| a != b) == 1)
-        .map(|(a, b)| {
+        .array_combinations()
+        .filter(|[a, b]| a.bytes().zip_eq(b.bytes()).count_where(|(a, b)| a != b) == 1)
+        .map(|[a, b]| {
             a.chars()
                 .zip_eq(b.chars())
                 .filter_map(|(a, b)| equal_combine(a, b))

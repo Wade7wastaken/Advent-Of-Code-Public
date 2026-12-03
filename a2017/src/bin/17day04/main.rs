@@ -16,8 +16,8 @@ fn part2(input: &str) -> u32 {
     input.lines().count_where(|l| {
         l.split_ascii_whitespace()
             .map(|word| word.bytes().counts())
-            .tuple_combinations()
-            .all(|(a, b)| a != b)
+            .array_combinations()
+            .all(|[a, b]| a != b)
     }) as u32
 }
 

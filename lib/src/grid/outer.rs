@@ -12,7 +12,7 @@ pub struct Grid<T>(inner::InnerGrid<T>);
 impl<T> Grid<T> {
     #[must_use]
     pub fn new(grid: Vec<Vec<T>>) -> Option<Self> {
-        inner::InnerGrid::new(grid).map(|g| Self(g))
+        inner::InnerGrid::new(grid).map(Self)
     }
 
     #[must_use]
@@ -20,7 +20,7 @@ impl<T> Grid<T> {
     where
         T: Clone,
     {
-        inner::InnerGrid::new_transpose(grid).map(|g| Self(g))
+        inner::InnerGrid::new_transpose(grid).map(Self)
     }
 
     #[must_use]
@@ -67,7 +67,6 @@ impl<T> Grid<T> {
     }
 
     #[must_use]
-    // todo: rewrite to not use new
     pub fn map<F: Clone>(self, f: impl Fn(T) -> F) -> Grid<F> {
         Grid(self.0.map(f))
     }
@@ -120,7 +119,7 @@ impl<T> Grid<T> {
         let p: Point2<_> = p.into();
         let cur = self.get(p)?;
         let updated = f(cur);
-        self.set(p, updated);
+        self.set(p, updated)?;
         Some(())
     }
 
@@ -135,19 +134,6 @@ impl<T> Grid<T> {
         for p in points {
             self.set(p.into(), new_cell.clone());
         }
-        self
-    }
-
-    #[must_use]
-    pub fn applied(
-        mut self,
-        points: impl IntoIterator<Item = impl Into<Point2<usize>>>,
-        new_cell: &T,
-    ) -> Self
-    where
-        T: Clone,
-    {
-        self.apply(points, new_cell);
         self
     }
 
@@ -233,6 +219,12 @@ impl<T> Grid<T> {
             })
     }
 
+    pub fn positions(&self) -> impl Iterator<Item = Point2<usize>> + use<T> {
+        let w = self.width();
+        let h = self.height();
+        (0..h).flat_map(move |y| (0..w).map(move |x| Point2::new(x, y)))
+    }
+
     pub fn iter(&self) -> impl Iterator<Item = &T> {
         self.0.get_rows().iter().flat_map(|row| row.iter())
     }
@@ -260,37 +252,53 @@ impl<T> Grid<T> {
         self.0.retranspose_cols();
     }
 
+    pub fn force_retranspose_rows(&mut self)
+    where
+        T: Clone,
+    {
+        self.0.force_retranspose_rows();
+    }
+
+    pub fn force_retranspose_cols(&mut self)
+    where
+        T: Clone,
+    {
+        self.0.force_retranspose_cols();
+    }
+
     pub const fn transpose(&mut self) {
         self.0.transpose();
     }
 
     #[must_use]
-    pub const fn into_transposed(mut self) -> Self {
-        self.transpose();
-        self
-    }
-
-    #[must_use]
-    pub fn subgrid(&self, start_x: usize, start_y: usize, width: usize, height: usize) -> Self
+    pub fn subgrid(
+        &self,
+        start_x: usize,
+        start_y: usize,
+        width: usize,
+        height: usize,
+    ) -> Option<Self>
     where
         T: Clone,
     {
         let data = (start_y..(start_y + height))
             .map(|y| {
                 (start_x..(start_x + width))
-                    .map(|x| self.get((x, y)).unwrap())
-                    .cloned()
-                    .collect_vec()
+                    .map(|x| self.get((x, y)).cloned())
+                    .collect::<Option<Vec<_>>>()
             })
-            .collect_vec();
+            .collect::<Option<Vec<_>>>()?;
 
-        Self(unsafe { inner::InnerGrid::new_unchecked(data) })
+        Some(Self(unsafe { inner::InnerGrid::new_unchecked(data) }))
     }
 
     pub fn paste(&mut self, other: Self, start_x: usize, start_y: usize) -> Option<()>
     where
         T: Clone,
     {
+        if start_x + other.width() > self.width() || start_y + other.height() > self.height() {
+            return None;
+        }
         let offset = point2(start_x, start_y);
         for (p, c) in other.into_enumerate() {
             self.set(p + offset, c)?;
@@ -343,7 +351,7 @@ impl<T> Grid<T> {
             .filter_map(move |(p, c)| (c == cell).then_some(p))
     }
 
-    pub fn apply_gravity(&mut self, dir: Dir, air_cell: &T, stationary_cells: &[T]) -> &mut Self
+    pub fn apply_gravity(&mut self, dir: Dir, air_cell: &T, stationary_cells: &[T])
     where
         T: Clone + PartialEq,
     {
@@ -381,19 +389,9 @@ impl<T> Grid<T> {
                 self.set(to_point(new_par_i, perp), c).unwrap();
             }
         }
-        self
     }
 
-    #[must_use]
-    pub fn applied_gravity(mut self, dir: Dir, air_cell: &T, stationary_cells: &[T]) -> Self
-    where
-        T: Clone + PartialEq,
-    {
-        self.apply_gravity(dir, air_cell, stationary_cells);
-        self
-    }
-
-    pub fn fill(&mut self, start: impl Into<Point2<usize>>, new: &T) -> &mut Self
+    pub fn fill(&mut self, start: impl Into<Point2<usize>>, new: &T)
     where
         T: Clone + PartialEq,
     {
@@ -413,17 +411,6 @@ impl<T> Grid<T> {
                 }
             }
         }
-
-        self
-    }
-
-    #[must_use]
-    pub fn filled(mut self, start: impl Into<Point2<usize>>, new: &T) -> Self
-    where
-        T: Clone + PartialEq,
-    {
-        self.fill(start, new);
-        self
     }
 
     pub fn with_offsets<const N: usize, D: Offset>(
@@ -582,7 +569,7 @@ impl<'a, T, D: Offset, const N: usize> Surrounding<'a, T, D, N> {
 mod tests {
     use itertools::assert_equal;
 
-    use crate::Vec2;
+    use crate::{Tap, Vec2};
 
     use super::*;
 
@@ -725,7 +712,7 @@ O.........
 
         for (dir, expected) in map {
             assert_eq!(
-                grid.clone().applied_gravity(dir, &'.', &['#']),
+                grid.clone().tap(|g| g.apply_gravity(dir, &'.', &['#'])),
                 Grid::from_chars(expected.trim()).unwrap()
             );
         }

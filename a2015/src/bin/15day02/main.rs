@@ -13,8 +13,8 @@ fn part1(input: &str) -> u32 {
             let (a, b, c) = l
                 .split('x')
                 .map(|n| n.parse::<u32>().unwrap())
-                .tuple_combinations()
-                .map(|(a, b)| a * b)
+                .array_combinations()
+                .map(|[a, b]| a * b)
                 .collect_tuple()
                 .unwrap();
             (a + b + c) * 2 + a.min(b).min(c)

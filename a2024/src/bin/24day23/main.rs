@@ -18,7 +18,7 @@ fn part1(input: &str) -> u32 {
     let mut sets = HashSet::new();
 
     for (ka, cons_to_ka) in &map {
-        for (kb, kc) in cons_to_ka.iter().tuple_combinations() {
+        for [kb, kc] in cons_to_ka.iter().array_combinations() {
             if map.get(kb).unwrap().contains(kc)
                 && (ka.starts_with('t') || kb.starts_with('t') || kc.starts_with('t'))
             {

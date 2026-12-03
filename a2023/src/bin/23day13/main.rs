@@ -1,6 +1,6 @@
 use std::iter::zip;
 
-use lib::Grid;
+use lib::{Grid, StringTools};
 
 fn main() {
     let input = include_str!("./input.txt").trim();
@@ -42,7 +42,7 @@ fn find_reflection_line_with_smudge<'a>(
 
 fn part1(input: &str) -> u32 {
     input
-        .split("\r\n\r\n")
+        .paragraphs()
         .map(|g| {
             let grid = Grid::from_chars_transpose(g).unwrap();
             let get_row = |row| grid.row(row).unwrap();
@@ -57,7 +57,7 @@ fn part1(input: &str) -> u32 {
 
 fn part2(input: &str) -> u32 {
     input
-        .split("\r\n\r\n")
+        .paragraphs()
         .map(|g| {
             let grid = Grid::from_chars_transpose(g).unwrap();
             let get_row = |row| grid.row(row).unwrap();

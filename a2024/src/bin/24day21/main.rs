@@ -11,13 +11,13 @@ struct Keypad {
 }
 
 impl Keypad {
-    fn new() -> Self {
+    const fn new() -> Self {
         Keypad {
             p: Point2 { x: 2, y: 3 },
         }
     }
 
-    fn digit_to_position(digit: Option<u8>) -> Point2<u8> {
+    const fn digit_to_position(digit: Option<u8>) -> Point2<u8> {
         match digit {
             None => Point2 { x: 2, y: 3 },
             Some(0) => Point2 { x: 1, y: 3 },
@@ -62,7 +62,7 @@ struct Dirpad {
 }
 
 impl Dirpad {
-    fn new() -> Dirpad {
+    const fn new() -> Dirpad {
         Dirpad {
             p: Point2 { x: 2, y: 0 },
         }
@@ -103,7 +103,7 @@ impl Dirpad {
     }
 }
 
-fn print_digit(d: Option<Dir>) -> char {
+const fn print_digit(d: Option<Dir>) -> char {
     match d {
         None => 'A',
         Some(Dir::North) => '^',

@@ -87,7 +87,7 @@ fn part2(input: &str) -> i64 {
                 .find(|map_line| map_line.target_range.overlaps(attr_range));
 
             let outputted = if let Some(map_line) = found {
-                to_process.extend(attr_range.remove(map_line.target_range));
+                to_process.extend(attr_range.remove(map_line.target_range).into_vec());
                 attr_range.intersection(map_line.target_range).unwrap() + map_line.offset
             } else {
                 attr_range

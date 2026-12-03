@@ -2,7 +2,7 @@ param (
     [Parameter(Mandatory = $true)]
     [int]$day_number,
 
-    [int]$year_number = 24
+    [int]$year_number = 26
 )
 
 # Pad the day number to 2 digits

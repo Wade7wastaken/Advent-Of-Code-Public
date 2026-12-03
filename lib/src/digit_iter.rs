@@ -3,7 +3,7 @@ use std::{
     ops::{Add, Mul},
 };
 
-use crate::{Inline, tern};
+use crate::{Tap, tern};
 
 #[must_use]
 pub const fn integer_length(n: u32) -> usize {
@@ -39,7 +39,7 @@ impl DigitIter {
 
     #[must_use]
     pub fn added_left<N: Into<u32>>(self, d: N) -> Self {
-        self.inline(|s| s.add_left(d))
+        self.tap(|s| s.add_left(d))
     }
 
     pub fn add_right<N: Into<u32>>(&mut self, d: N) {
@@ -52,7 +52,7 @@ impl DigitIter {
 
     #[must_use]
     pub fn added_right<N: Into<u32>>(self, d: N) -> Self {
-        self.inline(|s| s.add_right(d))
+        self.tap(|s| s.add_right(d))
     }
 
     pub fn clear(&mut self) {

@@ -1,8 +1,8 @@
-use lib::{InclusiveRange, Range, RangeSet, Ranged, StringTools, itertools::Itertools};
+use lib::{InclusiveRange, Ranged, StringTools, itertools::Itertools};
 
 fn main() {
     let input = include_str!("./input.txt").trim();
-    // println!("{}", part1(input));
+    println!("{}", part1(input));
     println!("{}", part2(input));
 }
 
@@ -16,9 +16,10 @@ fn part1(input: &str) -> u32 {
                 .collect_tuple()
                 .unwrap()
         })
-        .map(|(a, b)| InclusiveRange::new(a, b)).collect_vec();
+        .map(|(a, b)| InclusiveRange::new(a, b))
+        .collect_vec();
 
-        let mut ans = 0;
+    let mut ans = 0;
 
     for a in available.lines().map(|l| l.parse().unwrap()) {
         if fresh_ranges.iter().find(|r| r.contains(a)).is_some() {
@@ -50,7 +51,7 @@ fn normalize(mut ranges: Vec<InclusiveRange<u64>>) -> Vec<InclusiveRange<u64>> {
 }
 
 fn part2(input: &str) -> u64 {
-    let (fresh, available) = input.split_paragraphs_once().unwrap();
+    let (fresh, _) = input.split_paragraphs_once().unwrap();
     let fresh_ranges = fresh
         .lines()
         .map(|x| {
@@ -59,7 +60,8 @@ fn part2(input: &str) -> u64 {
                 .collect_tuple()
                 .unwrap()
         })
-        .map(|(a, b)| InclusiveRange::new(a, b)).collect_vec();
+        .map(|(a, b)| InclusiveRange::new(a, b))
+        .collect_vec();
 
     let set = normalize(fresh_ranges);
     println!("{set:?}");
@@ -73,7 +75,7 @@ mod tests {
     #[test]
     fn test_day() {
         let input = include_str!("./input.txt").trim();
-        // assert_eq!(part1(input), todo!());
-        // assert_eq!(part2(input), todo!());
+        assert_eq!(part1(input), 617);
+        assert_eq!(part2(input), 338258295736104);
     }
 }
