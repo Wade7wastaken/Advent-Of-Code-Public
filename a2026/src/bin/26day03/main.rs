@@ -1,6 +1,4 @@
-use std::collections::HashSet;
-
-use lib::{Dir, Entity, Grid, Offset, Vec2, itertools::Itertools};
+use lib::{Dir, Entity, Grid, Offset, Vec2};
 
 fn main() {
     let input = include_str!("./input.txt").trim();
@@ -13,11 +11,7 @@ fn part1(input: &str) -> u32 {
 
     let mut squares = 0;
 
-    for p in g.positions() {
-        let c = g.get(p).unwrap();
-        if !c {
-            continue;
-        }
+    for (p, _) in g.enumerate().filter(|(_, c)| **c) {
         let mut en = Entity::new_on_grid(p, Dir::South, &g).unwrap();
         let mut steps_down = 0;
         while let Some(down) = en.step_bounded() {
@@ -49,17 +43,12 @@ fn part1(input: &str) -> u32 {
 fn part2(input: &str) -> u32 {
     let g = Grid::from_bytes(input).unwrap().map(|c| c == b'#');
 
-    let mut squares = HashSet::new();
     let mut square_count = 0;
 
-    for (p1, c) in g.enumerate() {
-        if !c {
-            continue;
-        }
-
-        'outer: for p2 in g
+    for (p1, _) in g.enumerate().filter(|(_, c)| **c) {
+        for p2 in g
             .enumerate()
-            .filter(|(p2, c)| **c && p2.y > p1.y)
+            .filter(|(p2, c)| **c && p2.y > p1.y && p2.x <= p1.x)
             .map(|(p, _)| p)
         {
             let dir = Vec2::between(p1, p2).unwrap();
@@ -74,18 +63,6 @@ fn part2(input: &str) -> u32 {
             };
             if g.get(p4) != Some(&true) {
                 continue;
-            }
-
-            let perm = [p1, p2, p3, p4].into_iter().permutations(4).collect_vec();
-
-            for p in &perm {
-                if squares.contains(p) {
-                    continue 'outer;
-                }
-            }
-
-            for p in perm {
-                squares.insert(p);
             }
 
             square_count += 1;
