@@ -13,7 +13,7 @@ pub const fn integer_length(n: u32) -> usize {
 #[derive(Debug, Default, Clone, Eq)]
 pub struct DigitIter {
     n: u32,
-    length: usize,
+    pub length: usize,
 }
 
 impl DigitIter {
