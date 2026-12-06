@@ -26,6 +26,11 @@ impl DigitIter {
     }
 
     #[must_use]
+    pub const fn empty() -> Self {
+        Self { n: 0, length: 0 }
+    }
+
+    #[must_use]
     pub const fn value(&self) -> u32 {
         self.n
     }
