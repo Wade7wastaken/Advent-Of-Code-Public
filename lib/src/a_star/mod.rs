@@ -7,3 +7,4 @@ mod path;
 pub use a_star_multi::*;
 pub use a_star_score::*;
 pub use a_star_single::*;
+pub use path::*;
