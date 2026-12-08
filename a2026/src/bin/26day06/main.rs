@@ -1,13 +1,11 @@
 use std::collections::HashMap;
 
-use lib::{
-    Dir, Grid, IteratorExt, Path, Point2, Vec2, a_star_score, a_star_single, itertools::Itertools,
-};
+use lib::{Grid, IteratorExt, Path, Point2, Vec2, a_star_single, itertools::Itertools};
 
 fn main() {
     let input = include_str!("./input.txt").trim();
     println!("{}", part1(input));
-    // println!("{}", part2(input));
+    println!("{}", part2(input));
 }
 
 fn parse_connection(input: &str) -> HashMap<u32, Vec<u32>> {
@@ -23,7 +21,10 @@ fn parse_connection(input: &str) -> HashMap<u32, Vec<u32>> {
         .collect_hashmap(|v| vec![v], Vec::push)
 }
 
-fn choose_corners(connections: &HashMap<u32, Vec<u32>>, size: usize) -> Path<u32> {
+fn choose_corners(
+    connections: &HashMap<u32, Vec<u32>>,
+    size: usize,
+) -> impl Iterator<Item = Path<u32>> {
     connections
         .iter()
         .filter(|(_, v)| v.len() == 2)
@@ -40,8 +41,7 @@ fn choose_corners(connections: &HashMap<u32, Vec<u32>>, size: usize) -> Path<u32
             .unwrap()
             .path()
         })
-        .find(|path| path.0.len() == size)
-        .unwrap()
+        .filter(move |path| path.0.len() == size)
 }
 
 fn part1(input: &str) -> u32 {
@@ -49,7 +49,7 @@ fn part1(input: &str) -> u32 {
 
     let size = connections.len().isqrt();
 
-    let path = choose_corners(&connections, size);
+    let path = choose_corners(&connections, size).next().unwrap();
 
     let mut next_last_path = vec![];
     let mut last_path = path.0;
@@ -85,67 +85,69 @@ fn part1(input: &str) -> u32 {
     last_path[size / 2]
 }
 
-fn part2(input: &str) -> u32 {
+fn part2(input: &str) -> String {
     let connections = parse_connection(input);
 
     let size = connections.len().isqrt();
 
-    let path = choose_corners(&connections, size);
+    let (x, y) = choose_corners(&connections, size)
+        .find_map(|path| {
+            let mut next_last_path = vec![];
+            let mut last_path = path.0;
 
-    let mut next_last_path = vec![];
-    let mut last_path = path.0;
+            let mut grid = vec![last_path.clone()];
 
-    let mut grid = vec![last_path.clone()];
+            for _ in 1..size {
+                let mut next_path = vec![];
+                for i in 0..size {
+                    let mut already_used = vec![];
+                    if i != 0 {
+                        already_used.push(last_path[i - 1]);
+                    }
+                    if i != size - 1 {
+                        already_used.push(last_path[i + 1]);
+                    }
+                    if !next_last_path.is_empty() {
+                        already_used.push(next_last_path[i]);
+                    }
 
-    for _ in 1..size {
-        let mut next_path = vec![];
-        for i in 0..size {
-            let mut already_used = vec![];
-            if i != 0 {
-                already_used.push(last_path[i - 1]);
+                    let correct = connections
+                        .get(&last_path[i])
+                        .unwrap()
+                        .iter()
+                        .filter(|t| !already_used.contains(t))
+                        .copied()
+                        .exactly_one()
+                        .unwrap();
+                    next_path.push(correct);
+                }
+                grid.push(next_path.clone());
+                next_last_path = last_path;
+                last_path = next_path;
             }
-            if i != size - 1 {
-                already_used.push(last_path[i + 1]);
+
+            let g = Grid::new(grid).unwrap();
+
+            let one = g.find(&1).unwrap();
+            let two = g.find(&2).unwrap();
+            let three = g.find(&3).unwrap();
+
+            if Vec2::between(one, two).unwrap() != Vec2::new(-18, 29) {
+                return None;
             }
-            if !next_last_path.is_empty() {
-                already_used.push(next_last_path[i]);
+            if Vec2::between(one, three).unwrap() != Vec2::new(9, 5) {
+                return None;
+            }
+            if Vec2::between(two, three).unwrap() != Vec2::new(27, -24) {
+                return None;
             }
 
-            let correct = connections
-                .get(&last_path[i])
-                .unwrap()
-                .iter()
-                .filter(|t| !already_used.contains(t))
-                .copied()
-                .exactly_one()
-                .unwrap();
-            next_path.push(correct);
-        }
-        grid.push(next_path.clone());
-        next_last_path = last_path;
-        last_path = next_path;
-    }
+            Some(g.find(&2026).unwrap() + (Point2::new(47, 30) - one))
+        })
+        .unwrap()
+        .into_tuple();
 
-    let g = Grid::new(grid).unwrap();
-
-    let one = g.find(&1).unwrap();
-    let two = g.find(&2).unwrap();
-    let three = g.find(&3).unwrap();
-
-    // let one = Point2::new(47, 30);
-    // let two = Point2::new(29, 59);
-    // let three = Point2::new(56, 35);
-
-    println!("{}", Vec2::between(one, two).unwrap());
-    println!("{}", Vec2::between(one, three).unwrap());
-    println!("{}", Vec2::between(two, three).unwrap());
-
-    // println!("{g}");
-
-    println!("one: {one}");
-    println!("ans: {}", g.find(&2026).unwrap());
-
-    4
+    format!("{x},{y}")
 }
 
 #[cfg(test)]
@@ -156,6 +158,6 @@ mod tests {
     fn test_day() {
         let input = include_str!("./input.txt").trim();
         assert_eq!(part1(input), 1072);
-        // assert_eq!(part2(input), todo!());
+        assert_eq!(part2(input), "31,38");
     }
 }
